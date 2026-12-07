@@ -53,7 +53,7 @@ iframe{width:100%;border:0;border-radius:12px;background:#0a1120}
 .task{display:flex;align-items:center;gap:12px;min-height:48px}
 .task input{width:26px;height:26px;min-height:0;flex:none}
 .task span{flex:1}
-#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;align-items:center;padding:10px 12px;background:#0d1626;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;align-items:center;padding:6px 10px;background:#0d1626;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #bar .now{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--tx);color:#07101f;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:40;font-weight:600;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -64,7 +64,8 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
 
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:.85rem}
 .tabs button span{font-size:1.25rem}
-#barPlay{min-height:60px;min-width:60px;font-size:1.3rem}
+#barPlay{min-height:48px;min-width:48px;font-size:1.1rem;padding:0}
+#bar.hide{display:none}
 @media(max-width:760px){
  header{padding:8px 12px}
  header h1{font-size:1.05rem}
@@ -73,10 +74,11 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
  .tabs button{min-height:58px;border:0;background:transparent;color:var(--mut)}
  .tabs button.on{background:var(--am);color:#241400}
  #bar{bottom:calc(84px + env(safe-area-inset-bottom))}
- main{grid-template-columns:1fr;gap:12px;padding:12px 12px calc(220px + env(safe-area-inset-bottom))}
+ main{grid-template-columns:1fr;gap:12px;padding:12px 12px calc(100px + env(safe-area-inset-bottom))}
+ body.playing main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
  #map{height:36vh;min-height:220px}
  .card .row>button.pri{flex:1}
- #toast{bottom:calc(175px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
  body[data-mode=drive] #navBtn{flex:1 1 100%;min-height:68px;font-size:1.2rem}
  body[data-mode=drive] .big{font-size:2.6rem}
 }
@@ -133,6 +135,7 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
     <h2>Radio</h2>
     <div class="list" id="stations"></div>
     <label class="mut small">Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" style="min-height:40px"></label>
+    <button id="sleep">Sleep: Off</button>
     <details><summary class="mut">Add a station</summary>
       <div class="list" style="margin-top:8px"><input id="stN" placeholder="Station name" aria-label="Station name"><input id="stU" placeholder="Stream URL (https://…)" aria-label="Stream URL"><div class="row"><button id="stAdd" class="pri">Add station</button><button id="stReset">Reset stations</button></div></div>
     </details>
@@ -175,10 +178,9 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
   </section>
 </main>
 
-<div id="bar" role="region" aria-label="Now playing">
+<div id="bar" class="hide" role="region" aria-label="Now playing">
   <button id="barPlay" class="pri" aria-label="Play or stop radio">▶</button>
   <div class="now"><b id="barName">Nothing playing</b><div class="mut small" id="barSub">Tap a station to start</div></div>
-  <button id="sleep" class="sm">Sleep: Off</button>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <audio id="aud" preload="none"></audio>
@@ -189,9 +191,10 @@ const S={g(k,d){try{const v=localStorage.getItem('sh_'+k);return v==null?d:JSON.
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 const DS=[{n:'Vallensbæk Strand',lat:55.633,lon:12.372},{n:'Airport',lat:55.618,lon:12.656},{n:'Central Station',lat:55.673,lon:12.565}];
-const DST=[{n:'SomaFM Groove Salad',u:'https://ice1.somafm.com/groovesalad-128-mp3'},{n:'Radio Paradise',u:'https://stream.radioparadise.com/mp3-128'},{n:'SomaFM Secret Agent',u:'https://ice1.somafm.com/secretagent-128-mp3'},{n:'SomaFM Lush',u:'https://ice1.somafm.com/lush-128-mp3'}];
+const DST=[{n:'Radio Paradise Main Mix',u:'https://stream.radioparadise.com/mp3-128'},{n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-128'},{n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-128'},{n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-128'}];
 const DSC=[{n:'Maps',u:'https://maps.google.com'},{n:'YouTube',u:'https://www.youtube.com'},{n:'Spotify',u:'https://open.spotify.com'},{n:'WhatsApp',u:'https://web.whatsapp.com'},{n:'Gmail',u:'https://mail.google.com'},{n:'Calendar',u:'https://calendar.google.com'}];
-let spots=S.g('spots',DS),cur=Math.min(S.g('cur',0),spots.length-1),stations=S.g('st',DST),sc=S.g('sc',DSC),tasks=S.g('tasks',[]),mapT='m';
+function loadSt(){let x=S.g('st2',null);if(!x){const old=['https://ice1.somafm.com/groovesalad-128-mp3','https://stream.radioparadise.com/mp3-128','https://ice1.somafm.com/secretagent-128-mp3','https://ice1.somafm.com/lush-128-mp3'];x=[...DST,...S.g('st',[]).filter(t=>!old.includes(t.u))];S.s('st2',x)}return x}
+let spots=S.g('spots',DS),cur=Math.min(S.g('cur',0),spots.length-1),stations=loadSt(),sc=S.g('sc',DSC),tasks=S.g('tasks',[]),mapT='m';
 
 /* Modes, dim, layout */
 let mode=S.g('mode','lounge'),dim=S.g('dim','off'),hidden=S.g('hidden',[]),order=S.g('order',[]);
@@ -243,16 +246,16 @@ $('#wxRef').onclick=()=>{loadWx();toast('Refreshing weather')};
 
 /* Radio + sleep timer */
 const aud=$('#aud');let ci=S.g('last',-1),sl=0,slT=null;aud.volume=S.g('vol',.8);$('#vol').value=aud.volume;
-function renderSt(){const el=$('#stations');el.innerHTML='';stations.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<button class="grow ${i===ci&&!aud.paused?'on':''}">${esc(s.n)}</button><button class="sm" aria-label="Remove ${esc(s.n)}">✕</button>`;d.children[0].onclick=()=>play(i);d.children[1].onclick=()=>{stations.splice(i,1);S.s('st',stations);ci=-1;renderSt()};el.append(d)})}
+function renderSt(){const el=$('#stations');el.innerHTML='';stations.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<button class="grow ${i===ci&&!aud.paused?'on':''}">${esc(s.n)}</button><button class="sm" aria-label="Remove ${esc(s.n)}">✕</button>`;d.children[0].onclick=()=>play(i);d.children[1].onclick=()=>{stations.splice(i,1);S.s('st2',stations);ci=-1;renderSt()};el.append(d)})}
 function play(i){if(i<0||i>=stations.length)i=0;if(!stations.length)return toast('Add a station first');ci=i;S.s('last',i);aud.src=stations[i].u;try{navigator.mediaSession.metadata=new MediaMetadata({title:stations[i].n,artist:'SammenHub'})}catch{}aud.play().then(()=>toast('Playing '+stations[i].n)).catch(e=>{if(e.name==='NotAllowedError')toast('Tap play again: the browser blocked autoplay');else if(e.name!=='AbortError')toast('Stream unavailable: '+stations[i].n)});bar()}
 function stop(){aud.pause();bar();toast('Stopped')}
-function bar(){const p=!aud.paused&&aud.src;$('#barPlay').textContent=p?'■':'▶';$('#barName').textContent=ci>=0&&stations[ci]?stations[ci].n:'Nothing playing';$('#barSub').textContent=p?'Live radio':ci>=0?'Tap play to resume':'Tap a station to start';renderSt()}
+function bar(){const p=!aud.paused&&aud.src;$('#bar').classList.toggle('hide',!p);document.body.classList.toggle('playing',!!p);$('#barPlay').textContent=p?'■':'▶';$('#barName').textContent=ci>=0&&stations[ci]?stations[ci].n:'Nothing playing';$('#barSub').textContent=p?'Live radio':ci>=0?'Tap play to resume':'Tap a station to start';renderSt()}
 $('#barPlay').onclick=()=>aud.paused?play(ci<0?0:ci):stop();
 let fails=0;aud.onpause=bar;aud.onplaying=()=>{fails=0;bar()};
 aud.onerror=()=>{if(!aud.getAttribute('src'))return;fails++;if(fails<stations.length){toast('Stream failed, trying next station');play((ci+1)%stations.length)}else{fails=0;toast('No station could play. Check your connection or ad blocker.')}};
 $('#vol').oninput=e=>{aud.volume=+e.target.value;S.s('vol',aud.volume)};
-$('#stAdd').onclick=()=>{const n=$('#stN').value.trim(),u=$('#stU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');stations.push({n,u});S.s('st',stations);$('#stN').value=$('#stU').value='';renderSt();toast('Station added')};
-$('#stReset').onclick=()=>{stations=DST;S.s('st',stations);ci=-1;renderSt();toast('Stations reset')};
+$('#stAdd').onclick=()=>{const n=$('#stN').value.trim(),u=$('#stU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');stations.push({n,u});S.s('st2',stations);$('#stN').value=$('#stU').value='';renderSt();toast('Station added')};
+$('#stReset').onclick=()=>{stations=DST;S.s('st2',stations);ci=-1;renderSt();toast('Stations reset')};
 $('#sleep').onclick=()=>{sl=({0:15,15:30,30:60,60:0})[sl];clearTimeout(slT);$('#sleep').textContent='Sleep: '+(sl?sl+' min':'Off');if(sl){slT=setTimeout(()=>{aud.pause();bar();toast('Sleep timer: radio stopped');$('#sleep').textContent='Sleep: Off';sl=0},sl*60000)}};
 
 /* YouTube */
@@ -262,7 +265,12 @@ function ytRec(){$('#ytRec').innerHTML='';yr.forEach((id,i)=>{const b=document.c
 $('#ytGo').onclick=()=>{const m=$('#ytU').value.match(/[?&]list=([\w-]+)/);if(!m)return toast('That link has no playlist ID');ytLoad(m[1])};
 
 /* Shortcuts + quick actions */
-function renderSc(){$('#sc').innerHTML='';sc.forEach((s,i)=>{const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener';a.innerHTML=`<button>${esc(s.n)}</button>`;a.style.textDecoration='none';a.oncontextmenu=e=>{e.preventDefault();sc.splice(i,1);S.s('sc',sc);renderSc();toast('Shortcut removed')};$('#sc').append(a)})}
+const APPS=[{h:/youtube\.com|youtu\.be/,i:'youtube://',p:'com.google.android.youtube'},{h:/spotify\.com/,i:'spotify://',p:'com.spotify.music'},{h:/whatsapp\.com|wa\.me/,i:'whatsapp://',p:'com.whatsapp'},{h:/mail\.google\.com/,i:'googlegmail://',p:'com.google.android.gm'},{h:/calendar\.google\.com/,i:'googlecalendar://',p:'com.google.android.calendar'}];
+function openApp(sh){const m=APPS.find(a=>a.h.test(sh.u));if(!m)return false;const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);if(!ios&&!and)return false;
+ if(ios){location.href=m.i;setTimeout(()=>{if(!document.hidden)location.href=sh.u},1500)}
+ else location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+m.p+';S.browser_fallback_url='+encodeURIComponent(sh.u)+';end';
+ return true}
+function renderSc(){$('#sc').innerHTML='';sc.forEach((s,i)=>{const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener';a.innerHTML=`<button>${esc(s.n)}</button>`;a.style.textDecoration='none';a.onclick=e=>{if(openApp(s))e.preventDefault()};a.oncontextmenu=e=>{e.preventDefault();sc.splice(i,1);S.s('sc',sc);renderSc();toast('Shortcut removed')};$('#sc').append(a)})}
 $('#scAdd').onclick=()=>{const n=$('#scN').value.trim(),u=$('#scU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');sc.push({n,u});S.s('sc',sc);$('#scN').value=$('#scU').value='';renderSc();toast('Shortcut added (long-press to remove)')};
 $('#scReset').onclick=()=>{sc=DSC;S.s('sc',sc);renderSc();toast('Shortcuts reset')};
 $('#phone').value=S.g('phone','');$('#phone').onchange=e=>{S.s('phone',e.target.value);toast('Number saved')};
