@@ -22,6 +22,7 @@ button:active{transform:scale(.97)}
 button.pri{background:var(--ac);color:#04121c;border-color:var(--ac);font-weight:700}
 button.sm{min-height:44px;min-width:44px;padding:0 12px}
 button.on{background:var(--am);color:#241400;border-color:var(--am);font-weight:700}
+textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1120;font:inherit;color:inherit;resize:vertical}
 input{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1120}
 :focus-visible{outline:3px solid var(--am);outline-offset:2px}
 header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(7,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -93,7 +94,7 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
     <button data-mode="focus" role="tab"><span aria-hidden="true">🎯</span>Focus</button>
   </div>
   <div class="row">
-    <button id="mic" class="sm" aria-label="Voice command" title="Say: play radio, stop, go to airport, add task milk, drive mode">🎤</button>
+    <button id="mic" class="sm" aria-label="Voice command" title="Say: open music, go to airport, add task milk, drive mode">🎤</button>
     <button id="dimBtn" class="sm" aria-label="Dim mode">Dim: Off</button>
     <button id="editBtn" class="sm" aria-label="Customize layout">Customize</button>
   </div>
@@ -131,14 +132,15 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
     <div class="item"><input id="spotQ" placeholder="Add a place (e.g. Work, Copenhagen)" aria-label="Add place"><button id="spotAdd" class="pri">Add</button></div>
   </section>
 
-  <section class="card" data-id="radio" data-m="drive lounge focus">
-    <h2>Radio</h2>
-    <div class="list" id="stations"></div>
-    <label class="mut small">Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" style="min-height:40px"></label>
-    <button id="sleep">Sleep: Off</button>
-    <details><summary class="mut">Add a station</summary>
-      <div class="list" style="margin-top:8px"><input id="stN" placeholder="Station name" aria-label="Station name"><input id="stU" placeholder="Stream URL (https://…)" aria-label="Stream URL"><div class="row"><button id="stAdd" class="pri">Add station</button><button id="stReset">Reset stations</button></div></div>
-    </details>
+  <section class="card" data-id="music" data-m="drive lounge focus">
+    <h2>Music &amp; radio</h2>
+    <div class="mut small">Opens your music app. Playback then continues through CarPlay or Bluetooth.</div>
+    <div class="chips" id="musicBtns"></div>
+    <button id="carRadio">📻 Car radio</button>
+    <div id="radioHelp" hidden class="list">
+      <div class="mut small">A web app can't switch the car's radio itself. Use the car's own Radio or Source button, then pick FM or DAB. Keep your favorite stations here to find them fast.</div>
+      <textarea id="radioNotes" rows="3" placeholder="e.g. DR P3 – 93.9 FM, Radio 100 – 100.0 FM" aria-label="My radio stations"></textarea>
+    </div>
   </section>
 
   <section class="card wide" data-id="video" data-m="lounge">
@@ -178,12 +180,7 @@ body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
   </section>
 </main>
 
-<div id="bar" class="hide" role="region" aria-label="Now playing">
-  <button id="barPlay" class="pri" aria-label="Play or stop radio">▶</button>
-  <div class="now"><b id="barName">Nothing playing</b><div class="mut small" id="barSub">Tap a station to start</div></div>
-</div>
 <div id="toast" role="status" aria-live="polite"></div>
-<audio id="aud" preload="none"></audio>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -191,10 +188,8 @@ const S={g(k,d){try{const v=localStorage.getItem('sh_'+k);return v==null?d:JSON.
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 const DS=[{n:'Vallensbæk Strand',lat:55.633,lon:12.372},{n:'Airport',lat:55.618,lon:12.656},{n:'Central Station',lat:55.673,lon:12.565}];
-const DST=[{n:'Radio Paradise Main Mix',u:'https://stream.radioparadise.com/mp3-128'},{n:'Radio Paradise Mellow',u:'https://stream.radioparadise.com/mellow-128'},{n:'Radio Paradise Rock',u:'https://stream.radioparadise.com/rock-128'},{n:'Radio Paradise Global',u:'https://stream.radioparadise.com/global-128'}];
 const DSC=[{n:'Maps',u:'https://maps.google.com'},{n:'YouTube',u:'https://www.youtube.com'},{n:'Spotify',u:'https://open.spotify.com'},{n:'WhatsApp',u:'https://web.whatsapp.com'},{n:'Gmail',u:'https://mail.google.com'},{n:'Calendar',u:'https://calendar.google.com'}];
-function loadSt(){let x=S.g('st2',null);if(!x){const old=['https://ice1.somafm.com/groovesalad-128-mp3','https://stream.radioparadise.com/mp3-128','https://ice1.somafm.com/secretagent-128-mp3','https://ice1.somafm.com/lush-128-mp3'];x=[...DST,...S.g('st',[]).filter(t=>!old.includes(t.u))];S.s('st2',x)}return x}
-let spots=S.g('spots',DS),cur=Math.min(S.g('cur',0),spots.length-1),stations=loadSt(),sc=S.g('sc',DSC),tasks=S.g('tasks',[]),mapT='m';
+let spots=S.g('spots',DS),cur=Math.min(S.g('cur',0),spots.length-1),sc=S.g('sc',DSC),tasks=S.g('tasks',[]),mapT='m';
 
 /* Modes, dim, layout */
 let mode=S.g('mode','lounge'),dim=S.g('dim','off'),hidden=S.g('hidden',[]),order=S.g('order',[]);
@@ -203,7 +198,7 @@ $$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function applyDim(){const h=new Date().getHours(),on=dim==='on'||(dim==='auto'&&(h>=20||h<6));document.body.classList.toggle('dim',on);$('#dimBtn').textContent='Dim: '+(dim==='auto'?'Auto':dim==='on'?'On':'Off')}
 $('#dimBtn').onclick=()=>{dim={off:'on',on:'auto',auto:'off'}[dim];S.s('dim',dim);applyDim();toast('Dim: '+dim)};
 const cards=$$('.card');
-function layout(){const ids=[...order,...cards.map(c=>c.dataset.id).filter(i=>!order.includes(i))];cards.forEach(c=>{c.style.order=ids.indexOf(c.dataset.id);c.classList.toggle('off',hidden.includes(c.dataset.id))});order=ids}
+function layout(){order=order.filter(i=>cards.some(c=>c.dataset.id===i));const ids=[...order,...cards.map(c=>c.dataset.id).filter(i=>!order.includes(i))];cards.forEach(c=>{c.style.order=ids.indexOf(c.dataset.id);c.classList.toggle('off',hidden.includes(c.dataset.id))});order=ids}
 cards.forEach(c=>{const h=c.querySelector('h2'),d=document.createElement('div');d.className='ctl';d.innerHTML='<button class="sm" data-a="up" aria-label="Move earlier">↑</button><button class="sm" data-a="dn" aria-label="Move later">↓</button><button class="sm" data-a="eye" aria-label="Show or hide">👁</button>';h.append(d);
  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const id=c.dataset.id,i=order.indexOf(id);
   if(a==='eye')hidden=hidden.includes(id)?hidden.filter(x=>x!==id):[...hidden,id];
@@ -244,19 +239,15 @@ async function loadWx(){const s=spots[cur],key='wx_'+s.lat+','+s.lon,c=S.g(key,n
  try{const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`)).json();S.s(key,{w,t:Date.now()});showWx(w,Date.now())}catch{if(!c)$('#wxDesc').textContent='Offline. Weather will load when you reconnect.'}}
 $('#wxRef').onclick=()=>{loadWx();toast('Refreshing weather')};
 
-/* Radio + sleep timer */
-const aud=$('#aud');let ci=S.g('last',-1),sl=0,slT=null;aud.volume=S.g('vol',.8);$('#vol').value=aud.volume;
-function renderSt(){const el=$('#stations');el.innerHTML='';stations.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<button class="grow ${i===ci&&!aud.paused?'on':''}">${esc(s.n)}</button><button class="sm" aria-label="Remove ${esc(s.n)}">✕</button>`;d.children[0].onclick=()=>play(i);d.children[1].onclick=()=>{stations.splice(i,1);S.s('st2',stations);ci=-1;renderSt()};el.append(d)})}
-function play(i){if(i<0||i>=stations.length)i=0;if(!stations.length)return toast('Add a station first');ci=i;S.s('last',i);aud.src=stations[i].u;try{navigator.mediaSession.metadata=new MediaMetadata({title:stations[i].n,artist:'SammenHub'})}catch{}aud.play().then(()=>toast('Playing '+stations[i].n)).catch(e=>{if(e.name==='NotAllowedError')toast('Tap play again: the browser blocked autoplay');else if(e.name!=='AbortError')toast('Stream unavailable: '+stations[i].n)});bar()}
-function stop(){aud.pause();bar();toast('Stopped')}
-function bar(){const p=!aud.paused&&aud.src;$('#bar').classList.toggle('hide',!p);document.body.classList.toggle('playing',!!p);$('#barPlay').textContent=p?'■':'▶';$('#barName').textContent=ci>=0&&stations[ci]?stations[ci].n:'Nothing playing';$('#barSub').textContent=p?'Live radio':ci>=0?'Tap play to resume':'Tap a station to start';renderSt()}
-$('#barPlay').onclick=()=>aud.paused?play(ci<0?0:ci):stop();
-let fails=0;aud.onpause=bar;aud.onplaying=()=>{fails=0;bar()};
-aud.onerror=()=>{if(!aud.getAttribute('src'))return;fails++;if(fails<stations.length){toast('Stream failed, trying next station');play((ci+1)%stations.length)}else{fails=0;toast('No station could play. Check your connection or ad blocker.')}};
-$('#vol').oninput=e=>{aud.volume=+e.target.value;S.s('vol',aud.volume)};
-$('#stAdd').onclick=()=>{const n=$('#stN').value.trim(),u=$('#stU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');stations.push({n,u});S.s('st2',stations);$('#stN').value=$('#stU').value='';renderSt();toast('Station added')};
-$('#stReset').onclick=()=>{stations=DST;S.s('st2',stations);ci=-1;renderSt();toast('Stations reset')};
-$('#sleep').onclick=()=>{sl=({0:15,15:30,30:60,60:0})[sl];clearTimeout(slT);$('#sleep').textContent='Sleep: '+(sl?sl+' min':'Off');if(sl){slT=setTimeout(()=>{aud.pause();bar();toast('Sleep timer: radio stopped');$('#sleep').textContent='Sleep: Off';sl=0},sl*60000)}};
+/* Music apps + car radio */
+const MUSIC=[{n:'Apple Music',i:'music://',p:'com.apple.android.music',u:'https://music.apple.com'},{n:'Spotify',i:'spotify://',p:'com.spotify.music',u:'https://open.spotify.com'},{n:'YouTube Music',i:'youtubemusic://',p:'com.google.android.apps.youtube.music',u:'https://music.youtube.com'},{n:'Podcasts',i:'podcasts://',p:'',u:'https://podcasts.apple.com'}];
+function launch(m){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+ if(ios){location.href=m.i;setTimeout(()=>{if(!document.hidden)location.href=m.u},1500)}
+ else if(and&&m.p)location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+m.p+';S.browser_fallback_url='+encodeURIComponent(m.u)+';end';
+ else open(m.u,'_blank')}
+MUSIC.forEach(m=>{const b=document.createElement('button');b.className='pri';b.textContent=m.n;b.onclick=()=>launch(m);$('#musicBtns').append(b)});
+$('#carRadio').onclick=()=>{$('#radioHelp').hidden=!$('#radioHelp').hidden};
+$('#radioNotes').value=S.g('radioNotes','');$('#radioNotes').onchange=e=>{S.s('radioNotes',e.target.value);toast('Saved')};
 
 /* YouTube */
 let yr=S.g('yr',[]);
@@ -296,18 +287,17 @@ function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('#mic').onclick=()=>{if(!SR)return toast('Voice is not supported in this browser');const r=new SR();r.lang='en-US';$('#mic').classList.add('on');r.onend=()=>$('#mic').classList.remove('on');r.onerror=()=>toast('Could not hear you');
  r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase().trim();toast('Heard: '+t);
-  if(/(play|start).*(radio|music)/.test(t))play(ci<0?0:ci);
-  else if(/^(stop|pause)/.test(t))stop();
+  if(/(play|open|start).*(music|apple)/.test(t))launch(MUSIC[0]);
+  else if(/spotify/.test(t))launch(MUSIC[1]);
   else if(/(drive|lounge|focus) mode/.test(t))setMode(t.match(/drive|lounge|focus/)[0]);
   else if(/dim/.test(t)){dim=dim==='on'?'off':'on';S.s('dim',dim);applyDim()}
   else if(/^(add )?(note|task) /.test(t))addTask(t.replace(/^(add )?(note|task) /,''));
   else if(/^(go|navigate) to /.test(t)){const q=t.replace(/^(go|navigate) to /,''),i=spots.findIndex(s=>s.n.toLowerCase().includes(q));i>=0?$$('#spots .grow')[i].click():open(navUrl(q),'_blank')}
-  else toast('Try: play radio, stop, go to airport, add task milk')};r.start()};
+  else toast('Try: open music, go to airport, add task milk')};r.start()};
 
 /* Init */
-setMode(mode);applyDim();layout();renderSpots();renderSt();renderSc();renderTasks();ytRec();loadMap();loadWx();tick();bar();
+setMode(mode);applyDim();layout();renderSpots();renderSc();renderTasks();ytRec();loadMap();loadWx();tick();
 setInterval(tick,1000);setInterval(loadWx,15*60000);
-try{const M=navigator.mediaSession;M.setActionHandler('play',()=>play(ci<0?0:ci));M.setActionHandler('pause',stop);M.setActionHandler('previoustrack',()=>play((ci-1+stations.length)%stations.length));M.setActionHandler('nexttrack',()=>play((ci+1)%stations.length))}catch{}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
