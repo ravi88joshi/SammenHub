@@ -11,175 +11,154 @@
 <meta name="apple-mobile-web-app-title" content="SammenHub">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#070b14;--card:#101828;--line:#25324d;--tx:#eef3ff;--mut:#a3b3d1;--ac:#5ad1ff;--am:#ffb454;--ok:#6ee7a0;--bad:#ff7a7a;color-scheme:dark}
+:root{--bg:#070b14;--card:#101828;--line:#25324d;--tx:#eef3ff;--mut:#a3b3d1;--ac:#5ad1ff;--am:#ffb454;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);transition:filter .4s}
-body.dim{filter:brightness(.55) saturate(.8)}
-button,input,select{font:inherit;color:inherit}
-button{min-height:56px;min-width:56px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:#18233a;cursor:pointer}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:52px;min-width:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#18233a;cursor:pointer}
 button:active{transform:scale(.97)}
 button.pri{background:var(--ac);color:#04121c;border-color:var(--ac);font-weight:700}
 button.sm{min-height:44px;min-width:44px;padding:0 12px}
 button.on{background:var(--am);color:#241400;border-color:var(--am);font-weight:700}
-textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1120;font:inherit;color:inherit;resize:vertical}
-input{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1120}
+input,textarea{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1120}
+textarea{padding:12px 14px;resize:none}
 :focus-visible{outline:3px solid var(--am);outline-offset:2px}
-header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(7,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);transition:filter .4s}
+#app.dim{filter:brightness(.55) saturate(.8)}
+#col{flex:1;min-height:0;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
 header h1{margin:0;font-size:1.15rem;line-height:1.15}
 header h1 small{display:block;font-size:.72rem;font-weight:400;color:var(--mut)}
-.tabs,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;padding:14px 14px 130px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.card.wide{grid-column:span 2}
-@media(max-width:760px){.card.wide{grid-column:auto}}
-.card h2{margin:0;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ctl{display:none;gap:6px}
-body.edit .ctl{display:flex}
-.card.off{display:none}
-body.edit .card.off{display:flex;opacity:.4}
-body[data-mode=drive] .card:not([data-m~=drive]),body[data-mode=lounge] .card:not([data-m~=lounge]),body[data-mode=focus] .card:not([data-m~=focus]){display:none}
-.big{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+.card{display:none;flex:1 1 0;min-height:0;overflow:hidden;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card.g2{flex-grow:2}
+body[data-page=home] [data-p=home],body[data-page=map] [data-p=map],body[data-page=media] [data-p=media],body[data-page=tasks] [data-p=tasks],body[data-page=apps] [data-p=apps]{display:flex}
+.card h2{margin:0;font-size:1rem;display:flex;gap:8px;align-items:baseline}
+.fill{flex:1;min-height:0;overflow:auto}
+.big{font-size:clamp(2.4rem,9vw,4rem);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
 .mut{color:var(--mut)}.small{font-size:.9rem}
-.list{display:flex;flex-direction:column;gap:8px}
 .item{display:flex;gap:8px;align-items:center}
-.item>.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips button.act{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-iframe{width:100%;border:0;border-radius:12px;background:#0a1120}
-#map{height:340px}#yt{aspect-ratio:16/9}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-content:flex-start}
+iframe{width:100%;border:0;border-radius:12px;background:#0a1120;flex:1;min-height:120px}
 .fc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.fc div{background:#0a1120;border-radius:12px;padding:10px}
-.done span{text-decoration:line-through;color:var(--mut)}
-.task{display:flex;align-items:center;gap:12px;min-height:48px}
+.fc div{background:#0a1120;border-radius:12px;padding:8px}
+#musicBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+#sc a{text-decoration:none}#sc button{width:100%;min-height:84px;font-size:1.05rem}
+.task{display:flex;align-items:center;gap:12px;min-height:46px}
 .task input{width:26px;height:26px;min-height:0;flex:none}
-.task span{flex:1}
-#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;align-items:center;padding:6px 10px;background:#0d1626;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-#bar .now{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--tx);color:#07101f;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:40;font-weight:600;max-width:90vw}
+.task span{flex:1}.done span{text-decoration:line-through;color:var(--mut)}
+#nav{flex:none;display:flex;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#0b1322;border-top:1px solid var(--line)}
+#nav button{flex:1;min-height:58px;padding:0 4px;border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.8rem;line-height:1.1}
+#nav button span{font-size:1.35rem}
+#nav button.on{background:var(--am);color:#241400}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--tx);color:#07101f;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:40;font-weight:600;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body[data-mode=focus] #clock{font-size:clamp(4rem,14vw,9rem)}
-
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:.85rem}
-.tabs button span{font-size:1.25rem}
-#barPlay{min-height:48px;min-width:48px;font-size:1.1rem;padding:0}
-#bar.hide{display:none}
-@media(max-width:760px){
- header{padding:8px 12px}
- header h1{font-size:1.05rem}
- #dimBtn{font-size:.8rem;padding:0 8px}
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b1322;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
- .tabs button{min-height:58px;border:0;background:transparent;color:var(--mut)}
- .tabs button.on{background:var(--am);color:#241400}
- #bar{bottom:calc(84px + env(safe-area-inset-bottom))}
- main{grid-template-columns:1fr;gap:12px;padding:12px 12px calc(100px + env(safe-area-inset-bottom))}
- body.playing main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
- #map{height:36vh;min-height:220px}
- .card .row>button.pri{flex:1}
- #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
- body[data-mode=drive] #navBtn{flex:1 1 100%;min-height:68px;font-size:1.2rem}
- body[data-mode=drive] .big{font-size:2.6rem}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){
+ #app{flex-direction:row}
+ #nav{order:-1;flex-direction:column;width:92px;border-top:0;border-right:1px solid var(--line);padding:10px 6px;justify-content:center}
+ #nav button{flex:none}
+ main{flex-direction:row}
+ .card.g2{flex-grow:2}
+ #toast{bottom:24px}
 }
 </style>
 </head>
-<body data-mode="lounge">
-<header>
-  <h1>SammenHub<small>Everything, together</small></h1>
-  <div class="tabs" role="tablist" aria-label="Mode">
-    <button data-mode="drive" role="tab"><span aria-hidden="true">🚗</span>Drive</button>
-    <button data-mode="lounge" role="tab"><span aria-hidden="true">🛋️</span>Lounge</button>
-    <button data-mode="focus" role="tab"><span aria-hidden="true">🎯</span>Focus</button>
-  </div>
-  <div class="row">
-    <button id="mic" class="sm" aria-label="Voice command" title="Say: open music, go to airport, add task milk, drive mode">🎤</button>
-    <button id="dimBtn" class="sm" aria-label="Dim mode">Dim: Off</button>
-    <button id="editBtn" class="sm" aria-label="Customize layout">Customize</button>
-  </div>
-</header>
-
-<main id="grid">
-  <section class="card" data-id="today" data-m="drive lounge focus">
+<body data-page="home">
+<div id="app">
+ <div id="col">
+  <header>
+   <h1>SammenHub<small>Everything, together</small></h1>
+   <div class="row">
+    <button id="mic" class="sm" aria-label="Voice command" title="Say: open music, go to airport, add task milk, show tasks">🎤</button>
+    <button id="dimBtn" class="sm" aria-label="Dim mode">🌙 Off</button>
+    <button id="awakeBtn" class="sm" aria-label="Keep screen on">🔆 Off</button>
+   </div>
+  </header>
+  <main>
+   <section class="card" data-p="home">
     <h2>Today</h2>
     <div class="big" id="clock">--:--</div>
     <div class="mut" id="date"></div>
-    <div id="todayWx" class="mut">Loading weather…</div>
-    <div class="list">
-      <div class="item"><input id="evT" placeholder="Next event (e.g. Meeting)" aria-label="Next event"><input id="evH" type="time" style="max-width:130px" aria-label="Event time"></div>
-      <input id="evP" placeholder="Where? (address or place)" aria-label="Event place">
-      <div class="row"><button class="pri" id="evGo">Navigate to event</button><span id="evIn" class="mut small"></span></div>
-    </div>
-  </section>
-
-  <section class="card wide" data-id="map" data-m="drive lounge">
-    <h2>Map</h2>
-    <iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <div class="row"><button class="pri" id="navBtn">Navigate</button><button id="mMap">Map</button><button id="mSat">Satellite</button><span class="mut small">Active: <b id="actSpot"></b></span></div>
-  </section>
-
-  <section class="card" data-id="weather" data-m="drive lounge">
-    <h2>Weather</h2>
-    <div class="row"><div class="big" id="temp">--°</div><div><div id="wxDesc">Loading…</div><div class="mut small" id="wind"></div><div class="mut small" id="wxAge"></div></div></div>
+    <div class="item"><input id="evT" placeholder="Next event" aria-label="Next event"><input id="evH" type="time" style="max-width:120px" aria-label="Event time"></div>
+    <div class="item"><input id="evP" placeholder="Where? (address or place)" aria-label="Event place"><button class="pri" id="evGo">Go</button></div>
+    <div id="evIn" class="mut small"></div>
+   </section>
+   <section class="card" data-p="home">
+    <h2>Weather <span class="mut small" id="wxPlace"></span></h2>
+    <div class="row"><div class="big" id="temp">--°</div><div><div id="wxDesc">Loading…</div><div class="mut small" id="wind"></div><div class="mut small" id="wxAge"></div></div><button class="sm" id="wxRef" style="margin-left:auto">Refresh</button></div>
     <div class="fc" id="fc"></div>
-    <button id="wxRef">Refresh</button>
-  </section>
+   </section>
 
-  <section class="card" data-id="spots" data-m="drive lounge">
-    <h2>Trip spots</h2>
-    <div class="list" id="spots"></div>
-    <div class="item"><input id="spotQ" placeholder="Add a place (e.g. Work, Copenhagen)" aria-label="Add place"><button id="spotAdd" class="pri">Add</button></div>
-  </section>
+   <section class="card g2" data-p="map">
+    <h2>Map <span class="mut small">Active: <b id="actSpot"></b></span></h2>
+    <iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="row"><button class="pri" id="navBtn">Navigate</button><button id="mMap">Map</button><button id="mSat">Satellite</button></div>
+   </section>
+   <section class="card" data-p="map">
+    <h2>Places</h2>
+    <div class="chips fill" id="spots"></div>
+    <div class="item"><input id="spotQ" placeholder="Add a place (e.g. Work, Copenhagen)" aria-label="Add place"><button id="spotAdd" class="pri">Add</button><button id="spotDel" class="sm" aria-label="Remove active place">🗑</button></div>
+   </section>
 
-  <section class="card" data-id="music" data-m="drive lounge focus">
+   <section class="card" data-p="media">
     <h2>Music &amp; radio</h2>
-    <div class="mut small">Opens your music app. Playback then continues through CarPlay or Bluetooth.</div>
-    <div class="chips" id="musicBtns"></div>
-    <button id="carRadio">📻 Car radio</button>
-    <div id="radioHelp" hidden class="list">
-      <div class="mut small">A web app can't switch the car's radio itself. Use the car's own Radio or Source button, then pick FM or DAB. Keep your favorite stations here to find them fast.</div>
-      <textarea id="radioNotes" rows="3" placeholder="e.g. DR P3 – 93.9 FM, Radio 100 – 100.0 FM" aria-label="My radio stations"></textarea>
+    <div id="musicBtns"></div>
+    <button id="carRadio">📻 Radio stations</button>
+    <div id="radioHelp" hidden>
+     <div class="mut small" style="margin-bottom:8px">Open your radio app, or note your favorite stations here.</div>
+     <textarea id="radioNotes" rows="2" placeholder="e.g. DR P3 – 93.9 FM" aria-label="My radio stations"></textarea>
     </div>
-  </section>
-
-  <section class="card wide" data-id="video" data-m="lounge">
+   </section>
+   <section class="card g2" data-p="media">
     <h2>YouTube playlist</h2>
-    <div class="item"><input id="ytU" placeholder="Paste a YouTube playlist link" aria-label="Playlist link"><button id="ytGo" class="pri">Load</button></div>
+    <div class="item"><input id="ytU" placeholder="Paste a playlist link" aria-label="Playlist link"><button id="ytGo" class="pri">Load</button></div>
     <div class="chips" id="ytRec"></div>
     <iframe id="yt" title="YouTube playlist" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>
-    <div class="mut" id="ytEmpty">Paste any playlist link. Loaded playlists are saved here for one-tap replay.</div>
-  </section>
+    <div class="mut" id="ytEmpty">Paste any playlist link. Loaded playlists are saved for one-tap replay.</div>
+   </section>
 
-  <section class="card" data-id="shortcuts" data-m="drive lounge">
-    <h2>Shortcuts</h2>
-    <div class="chips" id="sc"></div>
-    <details><summary class="mut">Add or reset</summary>
-      <div class="list" style="margin-top:8px"><input id="scN" placeholder="Name" aria-label="Shortcut name"><input id="scU" placeholder="https://…" aria-label="Shortcut link"><div class="row"><button id="scAdd" class="pri">Add shortcut</button><button id="scReset">Reset</button></div></div>
-    </details>
-  </section>
-
-  <section class="card" data-id="quick" data-m="drive lounge">
-    <h2>Quick actions</h2>
-    <input id="phone" type="tel" placeholder="Contact phone (saved on this device)" aria-label="Contact phone">
-    <div class="row"><button id="callBtn" class="pri">Call</button><button id="lateBtn">Text “Running 10 min late”</button></div>
-  </section>
-
-  <section class="card" data-id="tasks" data-m="lounge focus">
+   <section class="card g2" data-p="tasks">
     <h2>Checklist</h2>
-    <div class="list" id="tasks"></div>
+    <div class="fill" id="tasks"></div>
     <div class="item"><input id="taskIn" placeholder="Add a task" aria-label="New task"><button id="taskAdd" class="pri">Add</button></div>
-    <div class="chips"><button class="sm" data-tpl="home">Leaving the house</button><button class="sm" data-tpl="air">Airport pickup</button><button class="sm" id="taskClr">Clear done</button></div>
-  </section>
-
-  <section class="card" data-id="timer" data-m="lounge focus">
+    <div class="chips"><button class="sm" data-tpl="home">Leaving home</button><button class="sm" data-tpl="air">Airport pickup</button><button class="sm" id="taskClr">Clear done</button></div>
+   </section>
+   <section class="card" data-p="tasks">
     <h2>Timer</h2>
     <div class="big" id="tm">25:00</div>
     <div class="chips"><button class="sm" data-min="5">5</button><button class="sm" data-min="15">15</button><button class="sm" data-min="25">25 focus</button><button class="sm" data-min="45">45</button></div>
     <div class="row"><button class="pri" id="tmGo">Start</button><button id="tmRst">Reset</button></div>
-  </section>
-</main>
+   </section>
 
+   <section class="card g2" data-p="apps">
+    <h2>Shortcuts</h2>
+    <div class="fill"><div id="sc"></div></div>
+    <details><summary class="mut">Add or reset (long-press a tile to remove)</summary>
+     <div class="item" style="margin-top:8px"><input id="scN" placeholder="Name" aria-label="Shortcut name"><input id="scU" placeholder="https://…" aria-label="Shortcut link"></div>
+     <div class="row" style="margin-top:8px"><button id="scAdd" class="pri">Add</button><button id="scReset">Reset</button></div>
+    </details>
+   </section>
+   <section class="card" data-p="apps">
+    <h2>Quick actions</h2>
+    <input id="phone" type="tel" placeholder="Contact phone (saved on this device)" aria-label="Contact phone">
+    <div class="row"><button id="callBtn" class="pri">Call</button><button id="lateBtn">Text “Running 10 min late”</button></div>
+   </section>
+  </main>
+ </div>
+ <nav id="nav" aria-label="Pages">
+  <button data-page="home"><span aria-hidden="true">🏠</span>Home</button>
+  <button data-page="map"><span aria-hidden="true">🗺️</span>Map</button>
+  <button data-page="media"><span aria-hidden="true">🎵</span>Media</button>
+  <button data-page="tasks"><span aria-hidden="true">✅</span>Tasks</button>
+  <button data-page="apps"><span aria-hidden="true">⚡</span>Apps</button>
+ </nav>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -191,55 +170,45 @@ const DS=[{n:'Vallensbæk Strand',lat:55.633,lon:12.372},{n:'Airport',lat:55.618
 const DSC=[{n:'Maps',u:'https://maps.google.com'},{n:'YouTube',u:'https://www.youtube.com'},{n:'Spotify',u:'https://open.spotify.com'},{n:'WhatsApp',u:'https://web.whatsapp.com'},{n:'Gmail',u:'https://mail.google.com'},{n:'Calendar',u:'https://calendar.google.com'}];
 let spots=S.g('spots',DS),cur=Math.min(S.g('cur',0),spots.length-1),sc=S.g('sc',DSC),tasks=S.g('tasks',[]),mapT='m';
 
-/* Modes, dim, layout */
-let mode=S.g('mode','lounge'),dim=S.g('dim','off'),hidden=S.g('hidden',[]),order=S.g('order',[]);
-function setMode(m){mode=m;S.s('mode',m);document.body.dataset.mode=m;$$('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-selected',b.dataset.mode===m)});wake()}
-$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function applyDim(){const h=new Date().getHours(),on=dim==='on'||(dim==='auto'&&(h>=20||h<6));document.body.classList.toggle('dim',on);$('#dimBtn').textContent='Dim: '+(dim==='auto'?'Auto':dim==='on'?'On':'Off')}
+/* Pages */
+function setPage(p){document.body.dataset.page=p;S.s('page',p);$$('#nav button').forEach(b=>{const on=b.dataset.page===p;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')})}
+$$('#nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+
+/* Dim + keep awake (for tablets and wall hubs) */
+let dim=S.g('dim','off'),awake=S.g('awake',false),wl=null;
+function applyDim(){const h=new Date().getHours(),on=dim==='on'||(dim==='auto'&&(h>=20||h<6));$('#app').classList.toggle('dim',on);$('#dimBtn').textContent='🌙 '+(dim==='auto'?'Auto':dim==='on'?'On':'Off')}
 $('#dimBtn').onclick=()=>{dim={off:'on',on:'auto',auto:'off'}[dim];S.s('dim',dim);applyDim();toast('Dim: '+dim)};
-const cards=$$('.card');
-function layout(){order=order.filter(i=>cards.some(c=>c.dataset.id===i));const ids=[...order,...cards.map(c=>c.dataset.id).filter(i=>!order.includes(i))];cards.forEach(c=>{c.style.order=ids.indexOf(c.dataset.id);c.classList.toggle('off',hidden.includes(c.dataset.id))});order=ids}
-cards.forEach(c=>{const h=c.querySelector('h2'),d=document.createElement('div');d.className='ctl';d.innerHTML='<button class="sm" data-a="up" aria-label="Move earlier">↑</button><button class="sm" data-a="dn" aria-label="Move later">↓</button><button class="sm" data-a="eye" aria-label="Show or hide">👁</button>';h.append(d);
- d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const id=c.dataset.id,i=order.indexOf(id);
-  if(a==='eye')hidden=hidden.includes(id)?hidden.filter(x=>x!==id):[...hidden,id];
-  else{const j=a==='up'?i-1:i+1;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]]}
-  S.s('hidden',hidden);S.s('order',order);layout()}});
-$('#editBtn').onclick=()=>{const on=document.body.classList.toggle('edit');$('#editBtn').textContent=on?'Done':'Customize';if(!on)toast('Layout saved')};
-
-/* Keep screen on in Drive and Focus modes (phone on a mount) */
-let wl=null;
-async function wake(){try{if(!('wakeLock' in navigator))return;const need=mode!=='lounge';if(need&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null};toast('Screen stays on in '+mode+' mode')}else if(!need&&wl){await wl.release();wl=null}}catch{}}
+async function wake(){try{if(!('wakeLock' in navigator))return;if(awake&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}else if(!awake&&wl){await wl.release();wl=null}}catch{}$('#awakeBtn').textContent='🔆 '+(awake?'On':'Off');$('#awakeBtn').classList.toggle('on',awake)}
+$('#awakeBtn').onclick=()=>{awake=!awake;S.s('awake',awake);wake();toast(awake?'Screen stays on':'Screen can sleep')};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
-/* Clock */
-function tick(){const n=new Date();$('#clock').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#date').textContent=n.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});evLeft();if(n.getSeconds()===0)applyDim()}
 
-/* Next event */
+/* Clock + event */
 const ev=S.g('ev',{t:'',h:'',p:''});$('#evT').value=ev.t;$('#evH').value=ev.h;$('#evP').value=ev.p;
 ['evT','evH','evP'].forEach(id=>$('#'+id).onchange=()=>{S.s('ev',{t:$('#evT').value,h:$('#evH').value,p:$('#evP').value});evLeft()});
-function evLeft(){const h=$('#evH').value;if(!h){$('#evIn').textContent='';return}const[a,b]=h.split(':'),n=new Date(),t=new Date();t.setHours(+a,+b,0,0);let m=Math.round((t-n)/60000);$('#evIn').textContent=m<0?'Event time has passed':'Starts in '+(m>=60?Math.floor(m/60)+'h ':'')+m%60+'m'}
+function evLeft(){const h=$('#evH').value;if(!h){$('#evIn').textContent='';return}const[a,b]=h.split(':'),t=new Date();t.setHours(+a,+b,0,0);const m=Math.round((t-new Date())/60000);$('#evIn').textContent=m<0?'Event time has passed':'Starts in '+(m>=60?Math.floor(m/60)+'h ':'')+m%60+'m'}
+function tick(){const n=new Date();$('#clock').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#date').textContent=n.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});evLeft();if(n.getSeconds()===0)applyDim()}
 const navUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
 $('#evGo').onclick=()=>{const p=$('#evP').value.trim();if(!p)return toast('Enter a place first');open(navUrl(p),'_blank')};
 
-/* Map + spots */
+/* Map + places */
 function loadMap(){const s=spots[cur];$('#map').src=`https://maps.google.com/maps?q=${s.lat},${s.lon}&t=${mapT}&z=14&output=embed`;$('#actSpot').textContent=s.n}
 $('#mMap').onclick=()=>{mapT='m';loadMap()};$('#mSat').onclick=()=>{mapT='k';loadMap()};
 $('#navBtn').onclick=()=>open(navUrl(spots[cur].lat+','+spots[cur].lon),'_blank');
-function renderSpots(){const el=$('#spots');el.innerHTML='';spots.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<button class="grow ${i===cur?'on':''}">${esc(s.n)}</button><button class="sm" aria-label="Remove ${esc(s.n)}">✕</button>`;
- d.children[0].onclick=()=>{cur=i;S.s('cur',i);renderSpots();loadMap();loadWx()};
- d.children[1].onclick=()=>{if(spots.length<2)return toast('Keep at least one spot');spots.splice(i,1);cur=0;S.s('spots',spots);S.s('cur',0);renderSpots();loadMap();loadWx()};el.append(d)})}
-$('#spotAdd').onclick=async()=>{const q=$('#spotQ').value.trim();if(!q)return;try{const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json(),g=r.results&&r.results[0];if(!g)return toast('Place not found. Try a city name.');spots.push({n:q,lat:g.latitude,lon:g.longitude});cur=spots.length-1;S.s('spots',spots);S.s('cur',cur);$('#spotQ').value='';renderSpots();loadMap();loadWx();toast('Added '+q)}catch{toast('Offline: could not search')}};
+function pick(i){cur=i;S.s('cur',i);renderSpots();loadMap();loadWx()}
+function renderSpots(){const el=$('#spots');el.innerHTML='';spots.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;b.className=i===cur?'on':'';b.onclick=()=>pick(i);el.append(b)})}
+$('#spotDel').onclick=()=>{if(spots.length<2)return toast('Keep at least one place');const n=spots[cur].n;spots.splice(cur,1);S.s('spots',spots);pick(0);toast('Removed '+n)};
+$('#spotAdd').onclick=async()=>{const q=$('#spotQ').value.trim();if(!q)return;try{const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json(),g=r.results&&r.results[0];if(!g)return toast('Place not found. Try a city name.');spots.push({n:q,lat:g.latitude,lon:g.longitude});S.s('spots',spots);$('#spotQ').value='';pick(spots.length-1);toast('Added '+q)}catch{toast('Offline: could not search')}};
 
 /* Weather (cached) */
 const WC=c=>c===0?['☀️','Clear']:c<3?['⛅','Partly cloudy']:c===3?['☁️','Overcast']:c<50?['🌫️','Fog']:c<70?['🌧️','Rain']:c<80?['🌨️','Snow']:c<90?['🌦️','Showers']:['⛈️','Thunderstorm'];
-function showWx(w,t){const[i,d]=WC(w.current.weather_code);$('#temp').textContent=Math.round(w.current.temperature_2m)+'°C';$('#wxDesc').textContent=i+' '+d;$('#wind').textContent='Wind '+Math.round(w.current.wind_speed_10m)+' km/h';
- const m=Math.round((Date.now()-t)/60000);$('#wxAge').textContent='Updated '+(m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago');
- $('#todayWx').textContent=`${i} ${Math.round(w.current.temperature_2m)}°C · ${d} · ${spots[cur].n}`;
+function showWx(w,t){const[i,d]=WC(w.current.weather_code),m=Math.round((Date.now()-t)/60000);$('#temp').textContent=Math.round(w.current.temperature_2m)+'°C';$('#wxDesc').textContent=i+' '+d;$('#wind').textContent='Wind '+Math.round(w.current.wind_speed_10m)+' km/h';$('#wxPlace').textContent='· '+spots[cur].n;
+ $('#wxAge').textContent='Updated '+(m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago');
  $('#fc').innerHTML=w.daily.time.map((x,k)=>`<div><div class="mut small">${new Date(x).toLocaleDateString([],{weekday:'short'})}</div><div>${WC(w.daily.weather_code[k])[0]}</div><div class="small">${Math.round(w.daily.temperature_2m_max[k])}° / ${Math.round(w.daily.temperature_2m_min[k])}°</div></div>`).join('')}
 async function loadWx(){const s=spots[cur],key='wx_'+s.lat+','+s.lon,c=S.g(key,null);if(c)showWx(c.w,c.t);
- try{const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`)).json();S.s(key,{w,t:Date.now()});showWx(w,Date.now())}catch{if(!c)$('#wxDesc').textContent='Offline. Weather will load when you reconnect.'}}
+ try{const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`)).json();S.s(key,{w,t:Date.now()});showWx(w,Date.now())}catch{if(!c)$('#wxDesc').textContent='Offline. Weather loads when you reconnect.'}}
 $('#wxRef').onclick=()=>{loadWx();toast('Refreshing weather')};
 
-/* Music apps + car radio */
+/* Music apps */
 const MUSIC=[{n:'Apple Music',i:'music://',p:'com.apple.android.music',u:'https://music.apple.com'},{n:'Spotify',i:'spotify://',p:'com.spotify.music',u:'https://open.spotify.com'},{n:'YouTube Music',i:'youtubemusic://',p:'com.google.android.apps.youtube.music',u:'https://music.youtube.com'},{n:'Podcasts',i:'podcasts://',p:'',u:'https://podcasts.apple.com'}];
 function launch(m){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
  if(ios){location.href=m.i;setTimeout(()=>{if(!document.hidden)location.href=m.u},1500)}
@@ -255,14 +224,11 @@ function ytLoad(id){$('#yt').src='https://www.youtube.com/embed/videoseries?list
 function ytRec(){$('#ytRec').innerHTML='';yr.forEach((id,i)=>{const b=document.createElement('button');b.className='sm';b.textContent='Recent '+(i+1);b.onclick=()=>ytLoad(id);$('#ytRec').append(b)})}
 $('#ytGo').onclick=()=>{const m=$('#ytU').value.match(/[?&]list=([\w-]+)/);if(!m)return toast('That link has no playlist ID');ytLoad(m[1])};
 
-/* Shortcuts + quick actions */
+/* Shortcuts open the real app on iPhone and Android */
 const APPS=[{h:/youtube\.com|youtu\.be/,i:'youtube://',p:'com.google.android.youtube'},{h:/spotify\.com/,i:'spotify://',p:'com.spotify.music'},{h:/whatsapp\.com|wa\.me/,i:'whatsapp://',p:'com.whatsapp'},{h:/mail\.google\.com/,i:'googlegmail://',p:'com.google.android.gm'},{h:/calendar\.google\.com/,i:'googlecalendar://',p:'com.google.android.calendar'}];
-function openApp(sh){const m=APPS.find(a=>a.h.test(sh.u));if(!m)return false;const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);if(!ios&&!and)return false;
- if(ios){location.href=m.i;setTimeout(()=>{if(!document.hidden)location.href=sh.u},1500)}
- else location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+m.p+';S.browser_fallback_url='+encodeURIComponent(sh.u)+';end';
- return true}
-function renderSc(){$('#sc').innerHTML='';sc.forEach((s,i)=>{const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener';a.innerHTML=`<button>${esc(s.n)}</button>`;a.style.textDecoration='none';a.onclick=e=>{if(openApp(s))e.preventDefault()};a.oncontextmenu=e=>{e.preventDefault();sc.splice(i,1);S.s('sc',sc);renderSc();toast('Shortcut removed')};$('#sc').append(a)})}
-$('#scAdd').onclick=()=>{const n=$('#scN').value.trim(),u=$('#scU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');sc.push({n,u});S.s('sc',sc);$('#scN').value=$('#scU').value='';renderSc();toast('Shortcut added (long-press to remove)')};
+function openApp(sh){const m=APPS.find(a=>a.h.test(sh.u));if(!m)return false;const ua=navigator.userAgent;if(!/iPhone|iPad|iPod|Android/.test(ua)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return false;launch({i:m.i,p:m.p,u:sh.u});return true}
+function renderSc(){const el=$('#sc');el.innerHTML='';sc.forEach((s,i)=>{const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener';a.innerHTML=`<button>${esc(s.n)}</button>`;a.onclick=e=>{if(openApp(s))e.preventDefault()};a.oncontextmenu=e=>{e.preventDefault();sc.splice(i,1);S.s('sc',sc);renderSc();toast('Shortcut removed')};el.append(a)})}
+$('#scAdd').onclick=()=>{const n=$('#scN').value.trim(),u=$('#scU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Enter a name and an https link');sc.push({n,u});S.s('sc',sc);$('#scN').value=$('#scU').value='';renderSc();toast('Shortcut added')};
 $('#scReset').onclick=()=>{sc=DSC;S.s('sc',sc);renderSc();toast('Shortcuts reset')};
 $('#phone').value=S.g('phone','');$('#phone').onchange=e=>{S.s('phone',e.target.value);toast('Number saved')};
 $('#callBtn').onclick=()=>{const p=$('#phone').value.trim();p?location.href='tel:'+p:toast('Save a number first')};
@@ -270,7 +236,7 @@ $('#lateBtn').onclick=()=>{const p=$('#phone').value.trim();p?location.href='sms
 
 /* Tasks */
 const TPL={home:['Keys','Wallet','Phone charger','Lights off','Lock the door'],air:['Check flight status','Leave early for traffic','Parking spot','Phone charged']};
-function renderTasks(){const el=$('#tasks');el.innerHTML='';if(!tasks.length)el.innerHTML='<div class="mut">No tasks. Add one or pick a template below.</div>';tasks.forEach((t,i)=>{const d=document.createElement('label');d.className='task'+(t.d?' done':'');d.innerHTML=`<input type="checkbox" ${t.d?'checked':''}><span>${esc(t.t)}</span>`;d.firstChild.onchange=e=>{t.d=e.target.checked;S.s('tasks',tasks);renderTasks()};el.append(d)})}
+function renderTasks(){const el=$('#tasks');el.innerHTML='';if(!tasks.length)el.innerHTML='<div class="mut">No tasks yet. Add one or pick a template.</div>';tasks.forEach(t=>{const d=document.createElement('label');d.className='task'+(t.d?' done':'');d.innerHTML=`<input type="checkbox" ${t.d?'checked':''}><span>${esc(t.t)}</span>`;d.firstChild.onchange=e=>{t.d=e.target.checked;S.s('tasks',tasks);renderTasks()};el.append(d)})}
 function addTask(t){if(!t)return;tasks.push({t,d:false});S.s('tasks',tasks);renderTasks()}
 $('#taskAdd').onclick=()=>{addTask($('#taskIn').value.trim());$('#taskIn').value=''};$('#taskIn').onkeydown=e=>{if(e.key==='Enter')$('#taskAdd').click()};
 $('#taskClr').onclick=()=>{tasks=tasks.filter(t=>!t.d);S.s('tasks',tasks);renderTasks()};
@@ -286,17 +252,17 @@ function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(
 /* Voice commands */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('#mic').onclick=()=>{if(!SR)return toast('Voice is not supported in this browser');const r=new SR();r.lang='en-US';$('#mic').classList.add('on');r.onend=()=>$('#mic').classList.remove('on');r.onerror=()=>toast('Could not hear you');
- r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase().trim();toast('Heard: '+t);
+ r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase().trim();toast('Heard: '+t);let m;
   if(/(play|open|start).*(music|apple)/.test(t))launch(MUSIC[0]);
   else if(/spotify/.test(t))launch(MUSIC[1]);
-  else if(/(drive|lounge|focus) mode/.test(t))setMode(t.match(/drive|lounge|focus/)[0]);
+  else if((m=t.match(/^(show|open) (home|map|media|tasks|apps)/)))setPage(m[2]);
   else if(/dim/.test(t)){dim=dim==='on'?'off':'on';S.s('dim',dim);applyDim()}
   else if(/^(add )?(note|task) /.test(t))addTask(t.replace(/^(add )?(note|task) /,''));
-  else if(/^(go|navigate) to /.test(t)){const q=t.replace(/^(go|navigate) to /,''),i=spots.findIndex(s=>s.n.toLowerCase().includes(q));i>=0?$$('#spots .grow')[i].click():open(navUrl(q),'_blank')}
-  else toast('Try: open music, go to airport, add task milk')};r.start()};
+  else if(/^(go|navigate) to /.test(t)){const q=t.replace(/^(go|navigate) to /,''),i=spots.findIndex(s=>s.n.toLowerCase().includes(q));if(i>=0){pick(i);setPage('map')}else open(navUrl(q),'_blank')}
+  else toast('Try: open music, go to airport, add task milk, show tasks')};r.start()};
 
 /* Init */
-setMode(mode);applyDim();layout();renderSpots();renderSc();renderTasks();ytRec();loadMap();loadWx();tick();
+setPage(S.g('page','home'));applyDim();wake();renderSpots();renderSc();renderTasks();ytRec();loadMap();loadWx();tick();
 setInterval(tick,1000);setInterval(loadWx,15*60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
